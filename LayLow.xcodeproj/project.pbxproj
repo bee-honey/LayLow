@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		00856279CEE5A10A2A32660D /* LayLowWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0B6ACAE29799C347EA7973FD /* LayLowWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		115A1B5752F5D078BD4C52A9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6D8550C4BEEB945CD6BCE68B /* Assets.xcassets */; };
 		1BFA56F9ADB6F29E945666CD /* IdleActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38D0D0CE8DEBB8C6E331819F /* IdleActivityController.swift */; };
 		2046C0AAE6768369C201BFA6 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41571FA4E279F9A9801CF0D4 /* SessionStore.swift */; };
 		2418734E08AE46E0BB8AD603 /* LayLowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DBCBD4EAFE2C5D31341C0C6 /* LayLowApp.swift */; };
@@ -50,6 +51,7 @@
 		38D0D0CE8DEBB8C6E331819F /* IdleActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleActivityController.swift; sourceTree = "<group>"; };
 		41571FA4E279F9A9801CF0D4 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
 		4DBCBD4EAFE2C5D31341C0C6 /* LayLowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayLowApp.swift; sourceTree = "<group>"; };
+		6D8550C4BEEB945CD6BCE68B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		884274EFAB29C02A1215469F /* IdleActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleActivity.swift; sourceTree = "<group>"; };
 		8F0AC4ABBA93A408AC1B433F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A871E78F5897916DDF6DA702 /* StillnessAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StillnessAnalyzer.swift; sourceTree = "<group>"; };
@@ -69,6 +71,7 @@
 		7704CB9B9F16462A26CF46CA /* LayLow */ = {
 			isa = PBXGroup;
 			children = (
+				6D8550C4BEEB945CD6BCE68B /* Assets.xcassets */,
 				8F0AC4ABBA93A408AC1B433F /* ContentView.swift */,
 				38D0D0CE8DEBB8C6E331819F /* IdleActivityController.swift */,
 				D9662584963F820B7AB2B6FD /* Info.plist */,
@@ -114,6 +117,7 @@
 			buildConfigurationList = 084FF01F74878EF4EF10CC77 /* Build configuration list for PBXNativeTarget "LayLow" */;
 			buildPhases = (
 				D9BF888DB7159B101BFADC47 /* Sources */,
+				CB8FF74D5F880E83D864A314 /* Resources */,
 				9D27A5C7E68E3276875AB561 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
@@ -173,6 +177,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		CB8FF74D5F880E83D864A314 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				115A1B5752F5D078BD4C52A9 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		B97FC1F25B03AAE6E7E938C2 /* Sources */ = {

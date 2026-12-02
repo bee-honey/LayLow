@@ -8,6 +8,7 @@ struct ContentView: View {
     @AppStorage("keepAwake") private var keepAwake = true
     @State private var now = Date()
     @State private var day = Date()
+    @AppStorage("activityStatus") private var activityStatus = "not started yet"
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -17,7 +18,11 @@ struct ContentView: View {
         }
         .onReceive(tick) { now = $0 }
         .onAppear { live.onRunEnded = { store.addRun(start: $0, end: $1) }; activate() }
-        .onChange(of: phase) { _, p in p == .active ? activate() : deactivate() }
+        .onChange(of: phase) { old, new in
+            if new == .active { activate() }
+            else if old == .active { deactivate() }      // only when leaving the foreground, not on unlock
+            else if old == .background { IdleActivityController.endAll() }   // unlocking: background -> inactive
+        }
         .onChange(of: keepAwake) { _, _ in UIApplication.shared.isIdleTimerDisabled = keepAwake && phase == .active }
     }
 
@@ -28,7 +33,7 @@ struct ContentView: View {
     }
     private func deactivate() {
         // Hand the clock to the Lock Screen: iOS keeps it ticking while we're suspended.
-        if now.timeIntervalSince(live.lastMotion) >= 10 { IdleActivityController.start(since: live.lastMotion) }
+        if now.timeIntervalSince(live.lastMotion) >= 10 { activityStatus = IdleActivityController.start(since: live.lastMotion) }
         live.stop(); UIApplication.shared.isIdleTimerDisabled = false
     }
 
@@ -55,6 +60,14 @@ struct ContentView: View {
                 card("Idle today", dur(today))
                 if let l = store.lastStretch {
                     card("Previous stretch", "\(dur(l.seconds)) · \(time(l.start)) – \(time(l.end))")
+                }
+                Button("Show on Lock Screen now") { activityStatus = IdleActivityController.start(since: live.lastMotion) }
+                    .buttonStyle(.bordered)
+                Text("Lock Screen: \(activityStatus)").font(.caption).foregroundStyle(.secondary)
+                if activityStatus.contains("OFF") {
+                    Button("Open Settings to turn Live Activities on") {
+                        if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+                    }.font(.caption)
                 }
                 Toggle("Keep screen on", isOn: $keepAwake)
                 Text("With the screen on the clock keeps counting live. If the screen locks, idle time is recovered from motion history the next time you open the app (it can lag a few minutes).")
