@@ -1,12 +1,11 @@
 import Foundation
 
-struct Stretch: Identifiable {
-    let id = UUID()
+struct Stretch: Identifiable, Codable {
+    var id: Date { start }
     let start: Date
     let end: Date
     let faceDown: Bool
     var seconds: Int { Int(end.timeIntervalSince(start)) }
-    var points: Int { let m = seconds / 60; return m + (m >= 30 ? 15 : 0) }
 }
 
 /// Streams samples into fixed time bins (constant memory) and turns runs of still bins into stretches.
@@ -35,14 +34,17 @@ struct StillnessBinner {
         bins.append((i, dev < stillDev, sz / n))
     }
 
-    mutating func stretches() -> [Stretch] {
+    /// extendTo: recorder data lags by minutes; if the data ends while still untouched, assume it stayed still until this time.
+    mutating func stretches(extendTo: Date? = nil) -> [Stretch] {
         flush(); cur = nil
         var out: [Stretch] = []
         var startIdx: Int?, lastStill = 0, gap = 0, zs = 0.0, zn = 0.0
+        var extend: Date?
         func close(_ out: inout [Stretch]) {
             if let s = startIdx {
                 let st = Date(timeIntervalSince1970: Double(s) * bin)
-                let en = Date(timeIntervalSince1970: Double(lastStill + 1) * bin)
+                var en = Date(timeIntervalSince1970: Double(lastStill + 1) * bin)
+                if let e = extend, e > en { en = e }
                 if en.timeIntervalSince(st) >= minStretch {
                     out.append(Stretch(start: st, end: en, faceDown: zn > 0 && zs / zn > 0.8))
                 }
@@ -59,6 +61,7 @@ struct StillnessBinner {
                 if gap > allowedGapBins { close(&out) }
             }
         }
+        if startIdx != nil, gap == 0 { extend = extendTo }
         close(&out)
         return out
     }

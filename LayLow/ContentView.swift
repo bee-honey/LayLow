@@ -1,83 +1,120 @@
 import SwiftUI
+import UIKit
 
 struct ContentView: View {
     @StateObject private var store = StillnessStore()
+    @StateObject private var live = LiveMotion()
     @Environment(\.scenePhase) private var phase
+    @AppStorage("keepAwake") private var keepAwake = true
     @State private var now = Date()
+    @State private var day = Date()
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 18) {
+        TabView {
+            nowTab.tabItem { Label("Now", systemImage: "timer") }
+            activityTab.tabItem { Label("Activity", systemImage: "calendar") }
+        }
+        .onReceive(tick) { now = $0 }
+        .onAppear { activate() }
+        .onChange(of: phase) { _, p in p == .active ? activate() : deactivate() }
+        .onChange(of: keepAwake) { _, _ in UIApplication.shared.isIdleTimerDisabled = keepAwake && phase == .active }
+    }
+
+    private func activate() {
+        live.start(); store.refresh()
+        UIApplication.shared.isIdleTimerDisabled = keepAwake
+    }
+    private func deactivate() {
+        live.stop(); UIApplication.shared.isIdleTimerDisabled = false
+    }
+
+    private var liveInterval: DateInterval? {
+        now > live.lastMotion ? DateInterval(start: live.lastMotion, end: now) : nil
+    }
+
+    // MARK: Now
+    private var nowTab: some View {
+        let session = max(0, Int(now.timeIntervalSince(live.lastMotion)))
+        let today = store.idleSeconds(on: now, live: liveInterval)
+        return ScrollView {
+            VStack(spacing: 20) {
                 Text("LayLow").font(.largeTitle.bold())
-                if !store.available {
-                    Text("Needs a real iPhone (motion recorder unavailable).").foregroundStyle(.red)
-                } else if store.busy && store.stretches.isEmpty {
-                    ProgressView("Reading motion history…").padding(.top, 40)
-                } else {
-                    summary
-                    if let l = store.lastStretch { lastCard(l) }
-                    stretchList
-                    footer
+                if !store.available { Text("Needs a real iPhone.").foregroundStyle(.red) }
+                VStack(spacing: 4) {
+                    Text(clock(session)).font(.system(size: 64, weight: .light, design: .monospaced))
+                    Text("idle this session").foregroundStyle(.secondary)
+                    Text("resets when you move or touch the phone").font(.caption).foregroundStyle(.tertiary)
                 }
-            }
-            .padding()
+                .frame(maxWidth: .infinity).padding()
+                .background(.green.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
+
+                card("Idle today", dur(today))
+                if let l = store.lastStretch {
+                    card("Previous stretch", "\(dur(l.seconds)) · \(time(l.start)) – \(time(l.end))")
+                }
+                Toggle("Keep screen on", isOn: $keepAwake)
+                Text("With the screen on the clock keeps counting live. If the screen locks, idle time is recovered from motion history the next time you open the app (it can lag a few minutes).")
+                    .font(.caption).foregroundStyle(.secondary)
+            }.padding()
+        }
+    }
+
+    // MARK: Activity
+    private var activityTab: some View {
+        let isToday = Calendar.current.isDateInToday(day)
+        let list = store.stretches(on: day)
+        let total = store.idleSeconds(on: day, live: isToday ? liveInterval : nil)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Button { day = Calendar.current.date(byAdding: .day, value: -1, to: day)! } label: { Image(systemName: "chevron.left") }
+                    Spacer()
+                    Text(isToday ? "Today" : day.formatted(date: .abbreviated, time: .omitted)).font(.headline)
+                    Spacer()
+                    Button { day = Calendar.current.date(byAdding: .day, value: 1, to: day)! } label: { Image(systemName: "chevron.right") }
+                        .disabled(isToday)
+                }
+                card("Total idle", dur(total))
+                Text("Stretches (3 min or longer)").font(.headline)
+                if isToday, now.timeIntervalSince(live.lastMotion) >= 180 {
+                    row("\(time(live.lastMotion)) – now", dur(Int(now.timeIntervalSince(live.lastMotion))), note: "in progress")
+                }
+                if list.isEmpty && !(isToday && now.timeIntervalSince(live.lastMotion) >= 180) {
+                    Text("Nothing recorded for this day.").font(.footnote).foregroundStyle(.secondary)
+                }
+                ForEach(list) { s in
+                    row("\(time(s.start)) – \(time(s.end))", dur(s.seconds), note: s.faceDown ? "face down" : nil)
+                }
+            }.padding()
         }
         .refreshable { store.refresh() }
-        .onReceive(tick) { now = $0 }
-        .onAppear { store.refresh() }
-        .onChange(of: phase) { _, p in if p == .active { store.refresh() } }
     }
 
-    private var summary: some View {
-        VStack(spacing: 4) {
-            Text("\(store.totalPoints)").font(.system(size: 64, weight: .bold, design: .rounded))
-            Text("points · last 12 hours").foregroundStyle(.secondary)
-            Text("\(dur(store.totalSeconds)) untouched").font(.headline).padding(.top, 2)
-        }
-        .frame(maxWidth: .infinity).padding()
-        .background(.green.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
+    // MARK: Helpers
+    private func card(_ t: String, _ v: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(t).font(.footnote).foregroundStyle(.secondary)
+            Text(v).font(.title3.bold())
+        }.frame(maxWidth: .infinity, alignment: .leading).padding()
+         .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
     }
-
-    private func lastCard(_ l: Stretch) -> some View {
-        let ago = Int(now.timeIntervalSince(l.end))
-        return VStack(alignment: .leading, spacing: 4) {
-            Text("Last time you put it down").font(.footnote).foregroundStyle(.secondary)
-            Text("\(dur(l.seconds)) still, ended \(dur(ago)) ago").font(.headline)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading).padding()
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
-    }
-
-    private var stretchList: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Untouched stretches").font(.headline).padding(.bottom, 8)
-            if store.stretches.isEmpty {
-                Text("None yet. Leave the phone alone for 3+ minutes and come back. The app records motion in the background from now on.")
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
-            ForEach(store.stretches) { s in
-                HStack {
-                    VStack(alignment: .leading) {
-                        Text("\(time(s.start)) – \(time(s.end))")
-                        Text(dur(s.seconds) + (s.faceDown ? " · face down" : ""))
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Text("+\(s.points)").font(.title3.bold())
+    private func row(_ title: String, _ d: String, note: String?) -> some View {
+        VStack(spacing: 0) {
+            HStack {
+                VStack(alignment: .leading) {
+                    Text(title)
+                    if let note { Text(note).font(.footnote).foregroundStyle(.secondary) }
                 }
-                .padding(.vertical, 8)
-                Divider()
-            }
+                Spacer(); Text(d).font(.headline)
+            }.padding(.vertical, 8)
+            Divider()
         }
     }
-
-    private var footer: some View {
-        Text("\(store.sampleCount) samples" + (store.oldestSample.map { " since \(time($0))" } ?? "") + " · pull to refresh")
-            .font(.caption).foregroundStyle(.secondary)
-    }
-
     private func time(_ d: Date) -> String { d.formatted(date: .omitted, time: .shortened) }
+    private func clock(_ s: Int) -> String {
+        s >= 3600 ? String(format: "%d:%02d:%02d", s/3600, s%3600/60, s%60) : String(format: "%02d:%02d", s/60, s%60)
+    }
     private func dur(_ s: Int) -> String {
         s >= 3600 ? "\(s/3600)h \(s%3600/60)m" : s >= 60 ? "\(s/60)m \(s%60)s" : "\(s)s"
     }
