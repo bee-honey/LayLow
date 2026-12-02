@@ -47,6 +47,10 @@ final class StillnessStore: ObservableObject {
     }
 
     var available: Bool { recorder != nil }
+    var motionDenied: Bool {
+        let s = CMSensorRecorder.authorizationStatus()
+        return s == .denied || s == .restricted
+    }
     var lastStretch: Stretch? { stretches.max { $0.end < $1.end } }
 
     /// Save a finished live idle run so it counts toward the day's total.
@@ -89,6 +93,19 @@ final class StillnessStore: ObservableObject {
         return DateInterval(start: s, end: Calendar.current.date(byAdding: .day, value: 1, to: s)!)
     }
 
+    /// Synchronous because NSFastEnumerationIterator can't be used from an async context.
+    private nonisolated static func bin(_ recorder: CMSensorRecorder, from: Date, to: Date) -> StillnessBinner {
+        var binner = StillnessBinner()
+        if let list = recorder.accelerometerData(from: from, to: to) {
+            var it = NSFastEnumerationIterator(list)
+            while let obj = it.next() {
+                guard let d = obj as? CMRecordedAccelerometerData else { continue }
+                binner.add(d.startDate, d.acceleration.x, d.acceleration.y, d.acceleration.z)
+            }
+        }
+        return binner
+    }
+
     /// Re-arm recording (the system does the work) and analyze the last 12 h.
     func refresh() {
         guard let recorder, !busy else { return }
@@ -96,14 +113,7 @@ final class StillnessStore: ObservableObject {
         busy = true
         let to = Date(), from = to.addingTimeInterval(-Self.window)
         Task.detached {
-            var binner = StillnessBinner()
-            if let list = recorder.accelerometerData(from: from, to: to) {
-                var it = NSFastEnumerationIterator(list)
-                while let obj = it.next() {
-                    guard let d = obj as? CMRecordedAccelerometerData else { continue }
-                    binner.add(d.startDate, d.acceleration.x, d.acceleration.y, d.acceleration.z)
-                }
-            }
+            var binner = Self.bin(recorder, from: from, to: to)
             let fresh = binner.stretches(extendTo: to)
             await MainActor.run {
                 // keep older days; inside the window prefer history, but keep live runs history hasn't caught up on

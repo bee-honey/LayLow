@@ -1,12 +1,14 @@
 name: LayLow
 options:
-  bundleIdPrefix: com.laylow
+  bundleIdPrefix: com.nakeer
   deploymentTarget:
     iOS: "17.0"
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    DEVELOPMENT_TEAM: ""   # set your team ID, or pick it in Xcode > Signing
+    DEVELOPMENT_TEAM: 2X5AKN2Y8P
+    MARKETING_VERSION: "1.0"        # App Store version
+    CURRENT_PROJECT_VERSION: "1"    # build number; raise for every upload
 targets:
   LayLow:
     type: application
@@ -18,14 +20,20 @@ targets:
       path: LayLow/Info.plist
       properties:
         CFBundleDisplayName: LayLow
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.productivity
+        UIRequiredDeviceCapabilities: [accelerometer]
         UILaunchScreen: {}
         NSSupportsLiveActivities: true
         NSMotionUsageDescription: LayLow reads recorded motion to work out when your phone was left untouched.
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.laylow.prototype
+        PRODUCT_BUNDLE_IDENTIFIER: com.nakeer.laylow
         GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   LayLowWidgets:
     type: app-extension
@@ -35,9 +43,12 @@ targets:
       path: LayLowWidgets/Info.plist
       properties:
         CFBundleDisplayName: LayLow
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.laylow.prototype.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.nakeer.laylow.widgets
         GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"

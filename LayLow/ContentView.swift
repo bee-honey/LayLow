@@ -61,14 +61,19 @@ struct ContentView: View {
                 if let l = store.lastStretch {
                     card("Previous stretch", "\(dur(l.seconds)) · \(time(l.start)) – \(time(l.end))")
                 }
+                if store.motionDenied {
+                    Text("Motion access is off, so idle time can't be recovered while LayLow is closed.")
+                        .font(.footnote).foregroundStyle(.orange)
+                    Button("Open Settings to allow Motion & Fitness") { openSettings() }.font(.caption)
+                }
+                if activityStatus.contains("OFF") {
+                    Button("Open Settings to turn Live Activities on") { openSettings() }.font(.caption)
+                }
+                #if DEBUG
                 Button("Show on Lock Screen now") { activityStatus = IdleActivityController.start(since: live.lastMotion) }
                     .buttonStyle(.bordered)
                 Text("Lock Screen: \(activityStatus)").font(.caption).foregroundStyle(.secondary)
-                if activityStatus.contains("OFF") {
-                    Button("Open Settings to turn Live Activities on") {
-                        if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
-                    }.font(.caption)
-                }
+                #endif
                 Toggle("Keep screen on", isOn: $keepAwake)
                 Text("With the screen on the clock keeps counting live. If the screen locks, idle time is recovered from motion history the next time you open the app (it can lag a few minutes).")
                     .font(.caption).foregroundStyle(.secondary)
@@ -91,6 +96,9 @@ struct ContentView: View {
                     Button { day = Calendar.current.date(byAdding: .day, value: 1, to: day)! } label: { Image(systemName: "chevron.right") }
                         .disabled(isToday)
                 }
+                WeeklyChart(selected: $day, now: now) {
+                    store.idleSeconds(on: $0, live: liveInterval)
+                }
                 card("Total idle", dur(total))
                 Text("Idle stretches (30 s or longer)").font(.headline)
                 if isToday, now.timeIntervalSince(live.lastMotion) >= 30 {
@@ -108,6 +116,9 @@ struct ContentView: View {
     }
 
     // MARK: Helpers
+    private func openSettings() {
+        if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+    }
     private func card(_ t: String, _ v: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(t).font(.footnote).foregroundStyle(.secondary)
