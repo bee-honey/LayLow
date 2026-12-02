@@ -14,7 +14,7 @@ struct StillnessBinner {
     let stillDev: Double = 0.03   // g; below this a bin counts as untouched
     let minSamples = 100          // ignore partial bins (50 Hz => 500 per bin)
     let allowedGapBins = 1        // tolerate one noisy bin (e.g. a vibration)
-    let minStretch: Double = 180  // seconds
+    let minStretch: Double = 30   // seconds
 
     private var cur: Int?
     private var n = 0.0, sx = 0.0, sy = 0.0, sz = 0.0, qx = 0.0, qy = 0.0, qz = 0.0

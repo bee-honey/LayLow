@@ -7,16 +7,50 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		00856279CEE5A10A2A32660D /* LayLowWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0B6ACAE29799C347EA7973FD /* LayLowWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1BFA56F9ADB6F29E945666CD /* IdleActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38D0D0CE8DEBB8C6E331819F /* IdleActivityController.swift */; };
 		2046C0AAE6768369C201BFA6 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41571FA4E279F9A9801CF0D4 /* SessionStore.swift */; };
 		2418734E08AE46E0BB8AD603 /* LayLowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DBCBD4EAFE2C5D31341C0C6 /* LayLowApp.swift */; };
+		3F91478FFD724FBB74995442 /* IdleActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884274EFAB29C02A1215469F /* IdleActivity.swift */; };
 		56B5E46B646D20F024306B78 /* StillnessAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A871E78F5897916DDF6DA702 /* StillnessAnalyzer.swift */; };
+		B79A38EC71A0CE68309D32AB /* IdleActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884274EFAB29C02A1215469F /* IdleActivity.swift */; };
+		D7B6D37863754B5804B9C659 /* IdleLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 367094C90D9F59BA7D860F2B /* IdleLiveActivity.swift */; };
 		E267823AD97F43AEC2C0749E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F0AC4ABBA93A408AC1B433F /* ContentView.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		18DAE4FF284C9F0916CFE83B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C91D476AF70FB61F17DF46C0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 49CA4D4CD4292547A938BDC2;
+			remoteInfo = LayLowWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9D27A5C7E68E3276875AB561 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				00856279CEE5A10A2A32660D /* LayLowWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		0B6ACAE29799C347EA7973FD /* LayLowWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LayLowWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2112185159FFAD4462E72AE1 /* LayLow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LayLow.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2A0C27159B51A099B4C60209 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		367094C90D9F59BA7D860F2B /* IdleLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleLiveActivity.swift; sourceTree = "<group>"; };
+		38D0D0CE8DEBB8C6E331819F /* IdleActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleActivityController.swift; sourceTree = "<group>"; };
 		41571FA4E279F9A9801CF0D4 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
 		4DBCBD4EAFE2C5D31341C0C6 /* LayLowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayLowApp.swift; sourceTree = "<group>"; };
+		884274EFAB29C02A1215469F /* IdleActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleActivity.swift; sourceTree = "<group>"; };
 		8F0AC4ABBA93A408AC1B433F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A871E78F5897916DDF6DA702 /* StillnessAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StillnessAnalyzer.swift; sourceTree = "<group>"; };
 		D9662584963F820B7AB2B6FD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -27,6 +61,7 @@
 			isa = PBXGroup;
 			children = (
 				2112185159FFAD4462E72AE1 /* LayLow.app */,
+				0B6ACAE29799C347EA7973FD /* LayLowWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -35,6 +70,7 @@
 			isa = PBXGroup;
 			children = (
 				8F0AC4ABBA93A408AC1B433F /* ContentView.swift */,
+				38D0D0CE8DEBB8C6E331819F /* IdleActivityController.swift */,
 				D9662584963F820B7AB2B6FD /* Info.plist */,
 				4DBCBD4EAFE2C5D31341C0C6 /* LayLowApp.swift */,
 				41571FA4E279F9A9801CF0D4 /* SessionStore.swift */,
@@ -43,12 +79,31 @@
 			path = LayLow;
 			sourceTree = "<group>";
 		};
+		B10BD8B259B629C334308AFC /* LayLowWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				367094C90D9F59BA7D860F2B /* IdleLiveActivity.swift */,
+				2A0C27159B51A099B4C60209 /* Info.plist */,
+			);
+			path = LayLowWidgets;
+			sourceTree = "<group>";
+		};
 		C43457F63C921968A0BDA9EE = {
 			isa = PBXGroup;
 			children = (
 				7704CB9B9F16462A26CF46CA /* LayLow */,
+				B10BD8B259B629C334308AFC /* LayLowWidgets */,
+				CF702F44A23D517C5CEC0C4A /* Shared */,
 				10A4C8C73FD01D1FE4A93348 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		CF702F44A23D517C5CEC0C4A /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				884274EFAB29C02A1215469F /* IdleActivity.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -59,10 +114,12 @@
 			buildConfigurationList = 084FF01F74878EF4EF10CC77 /* Build configuration list for PBXNativeTarget "LayLow" */;
 			buildPhases = (
 				D9BF888DB7159B101BFADC47 /* Sources */,
+				9D27A5C7E68E3276875AB561 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B0C9B3E19DE6EE82241C2C21 /* PBXTargetDependency */,
 			);
 			name = LayLow;
 			packageProductDependencies = (
@@ -70,6 +127,23 @@
 			productName = LayLow;
 			productReference = 2112185159FFAD4462E72AE1 /* LayLow.app */;
 			productType = "com.apple.product-type.application";
+		};
+		49CA4D4CD4292547A938BDC2 /* LayLowWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 58E159C2FB43DD0A2785C503 /* Build configuration list for PBXNativeTarget "LayLowWidgets" */;
+			buildPhases = (
+				B97FC1F25B03AAE6E7E938C2 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LayLowWidgets;
+			packageProductDependencies = (
+			);
+			productName = LayLowWidgets;
+			productReference = 0B6ACAE29799C347EA7973FD /* LayLowWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -95,16 +169,28 @@
 			projectRoot = "";
 			targets = (
 				38754C9A9F3C0CFD7FD5A947 /* LayLow */,
+				49CA4D4CD4292547A938BDC2 /* LayLowWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXSourcesBuildPhase section */
+		B97FC1F25B03AAE6E7E938C2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B79A38EC71A0CE68309D32AB /* IdleActivity.swift in Sources */,
+				D7B6D37863754B5804B9C659 /* IdleLiveActivity.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		D9BF888DB7159B101BFADC47 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				E267823AD97F43AEC2C0749E /* ContentView.swift in Sources */,
+				3F91478FFD724FBB74995442 /* IdleActivity.swift in Sources */,
+				1BFA56F9ADB6F29E945666CD /* IdleActivityController.swift in Sources */,
 				2418734E08AE46E0BB8AD603 /* LayLowApp.swift in Sources */,
 				2046C0AAE6768369C201BFA6 /* SessionStore.swift in Sources */,
 				56B5E46B646D20F024306B78 /* StillnessAnalyzer.swift in Sources */,
@@ -112,6 +198,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B0C9B3E19DE6EE82241C2C21 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 49CA4D4CD4292547A938BDC2 /* LayLowWidgets */;
+			targetProxy = 18DAE4FF284C9F0916CFE83B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		17A38751A22070E28ED43981 /* Debug */ = {
@@ -271,6 +365,40 @@
 			};
 			name = Release;
 		};
+		AA7565CAD53E640A2B912F98 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEVELOPMENT_TEAM = 2X5AKN2Y8P;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LayLowWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.laylow.prototype.widgets;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C5A8F47770DD8F2153074CAA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEVELOPMENT_TEAM = 2X5AKN2Y8P;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LayLowWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.laylow.prototype.widgets;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -279,6 +407,15 @@
 			buildConfigurations = (
 				88E9A1B99DC96B3C063FADF5 /* Debug */,
 				8B2A53EADE3D9EF505C375B7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		58E159C2FB43DD0A2785C503 /* Build configuration list for PBXNativeTarget "LayLowWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C5A8F47770DD8F2153074CAA /* Debug */,
+				AA7565CAD53E640A2B912F98 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

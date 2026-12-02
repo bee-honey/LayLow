@@ -16,16 +16,19 @@ struct ContentView: View {
             activityTab.tabItem { Label("Activity", systemImage: "calendar") }
         }
         .onReceive(tick) { now = $0 }
-        .onAppear { activate() }
+        .onAppear { live.onRunEnded = { store.addRun(start: $0, end: $1) }; activate() }
         .onChange(of: phase) { _, p in p == .active ? activate() : deactivate() }
         .onChange(of: keepAwake) { _, _ in UIApplication.shared.isIdleTimerDisabled = keepAwake && phase == .active }
     }
 
     private func activate() {
+        IdleActivityController.endAll()
         live.start(); store.refresh()
         UIApplication.shared.isIdleTimerDisabled = keepAwake
     }
     private func deactivate() {
+        // Hand the clock to the Lock Screen: iOS keeps it ticking while we're suspended.
+        if now.timeIntervalSince(live.lastMotion) >= 10 { IdleActivityController.start(since: live.lastMotion) }
         live.stop(); UIApplication.shared.isIdleTimerDisabled = false
     }
 
@@ -76,11 +79,11 @@ struct ContentView: View {
                         .disabled(isToday)
                 }
                 card("Total idle", dur(total))
-                Text("Stretches (3 min or longer)").font(.headline)
-                if isToday, now.timeIntervalSince(live.lastMotion) >= 180 {
+                Text("Idle stretches (30 s or longer)").font(.headline)
+                if isToday, now.timeIntervalSince(live.lastMotion) >= 30 {
                     row("\(time(live.lastMotion)) – now", dur(Int(now.timeIntervalSince(live.lastMotion))), note: "in progress")
                 }
-                if list.isEmpty && !(isToday && now.timeIntervalSince(live.lastMotion) >= 180) {
+                if list.isEmpty && !(isToday && now.timeIntervalSince(live.lastMotion) >= 30) {
                     Text("Nothing recorded for this day.").font(.footnote).foregroundStyle(.secondary)
                 }
                 ForEach(list) { s in

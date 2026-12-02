@@ -8,6 +8,9 @@ final class LiveMotion: ObservableObject {
     private let mm = CMMotionManager()
     private var prev: (Double, Double, Double)?
     let threshold = 0.02   // g change between 10 Hz samples that counts as touched
+    let minRun: TimeInterval = 30
+    /// Called when a touch ends an idle run of at least `minRun` seconds.
+    var onRunEnded: ((Date, Date) -> Void)?
 
     func start() {
         guard mm.isAccelerometerAvailable, !mm.isAccelerometerActive else { return }
@@ -17,7 +20,11 @@ final class LiveMotion: ObservableObject {
             guard let self, let a = d?.acceleration else { return }
             if let p = self.prev {
                 let dev = ((a.x-p.0)*(a.x-p.0) + (a.y-p.1)*(a.y-p.1) + (a.z-p.2)*(a.z-p.2)).squareRoot()
-                if dev > self.threshold { self.lastMotion = Date() }
+                if dev > self.threshold {
+                    let t = Date()
+                    if t.timeIntervalSince(self.lastMotion) >= self.minRun { self.onRunEnded?(self.lastMotion, t) }
+                    self.lastMotion = t
+                }
             }
             self.prev = (a.x, a.y, a.z)
         }
@@ -41,6 +48,17 @@ final class StillnessStore: ObservableObject {
 
     var available: Bool { recorder != nil }
     var lastStretch: Stretch? { stretches.max { $0.end < $1.end } }
+
+    /// Save a finished live idle run so it counts toward the day's total.
+    func addRun(start: Date, end: Date) {
+        stretches.append(Stretch(start: start, end: end, faceDown: false))
+        stretches.sort { $0.start < $1.start }
+        save()
+    }
+
+    private func save() {
+        if let d = try? JSONEncoder().encode(stretches) { UserDefaults.standard.set(d, forKey: key) }
+    }
 
     func stretches(on day: Date) -> [Stretch] {
         let r = Self.dayRange(day)
@@ -88,11 +106,13 @@ final class StillnessStore: ObservableObject {
             }
             let fresh = binner.stretches(extendTo: to)
             await MainActor.run {
-                // keep older stored days, replace everything inside the analyzed window
-                let keep = self.stretches.filter { $0.end <= from }
+                // keep older days; inside the window prefer history, but keep live runs history hasn't caught up on
+                let keep = self.stretches.filter { old in
+                    old.end <= from || !fresh.contains { $0.start < old.end && old.start < $0.end }
+                }
                 let cutoff = Date().addingTimeInterval(-30 * 86400)
                 self.stretches = (keep + fresh).filter { $0.end > cutoff }.sorted { $0.start < $1.start }
-                if let d = try? JSONEncoder().encode(self.stretches) { UserDefaults.standard.set(d, forKey: self.key) }
+                self.save()
                 self.busy = false
             }
         }

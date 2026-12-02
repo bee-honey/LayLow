@@ -11,15 +11,32 @@ targets:
   LayLow:
     type: application
     platform: iOS
-    sources: [LayLow]
+    sources: [LayLow, Shared]
+    dependencies:
+      - target: LayLowWidgets
     info:
       path: LayLow/Info.plist
       properties:
         CFBundleDisplayName: LayLow
         UILaunchScreen: {}
-        NSMotionUsageDescription: LayLow reads recorded motion to find when you first picked up the phone.
+        NSSupportsLiveActivities: true
+        NSMotionUsageDescription: LayLow reads recorded motion to work out when your phone was left untouched.
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.laylow.prototype
+        GENERATE_INFOPLIST_FILE: NO
+  LayLowWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [LayLowWidgets, Shared]
+    info:
+      path: LayLowWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: LayLow
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laylow.prototype.widgets
         GENERATE_INFOPLIST_FILE: NO
